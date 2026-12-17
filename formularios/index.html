@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Formularios — Barrio Torices</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap');
+
+  :root {
+    --navy: #1B3752; --navy2: #2A5478; --gold: #C9A84C; --bg: #F7F4EF;
+    --ink: #2D2A26; --muted: #6B645A; --line: #E6E0D6; --ok: #3A6B4E; --warn: #B4581F; --err: #A4332F;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Source Sans 3', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 96px; }
+  button, input, select { font: inherit; color: inherit; }
+
+  .top { background: linear-gradient(160deg, var(--navy) 0%, var(--navy2) 100%); color: #fff; padding: 28px 20px 30px; text-align: center; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+  .top h1 { font-family: 'Merriweather', serif; font-size: clamp(20px, 4.5vw, 28px); line-height: 1.3; }
+  .top .sub { color: #c2d4e6; font-size: 14px; margin-top: 4px; }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 8px rgba(0,0,0,.04); }
+  .card h2 { font-family: 'Merriweather', serif; font-size: 17px; color: var(--navy); margin-bottom: 8px; }
+  .card p { font-size: 14.5px; color: #3A3732; margin-bottom: 8px; }
+  .small { font-size: 13px !important; color: var(--muted) !important; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 600; font-size: 15px; cursor: pointer; text-decoration: none; background: var(--navy); color: #fff; min-height: 44px; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.alt { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .btn.gold { background: var(--gold); color: #1d1a12; }
+  .btn.wa { background: #1E8E4E; }
+  .btn.danger { background: #fff; color: var(--err); border: 1.5px solid #e0b9b6; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .link { background: none; border: 0; color: var(--navy2); font-weight: 600; cursor: pointer; text-decoration: underline; padding: 4px; }
+
+  /* list */
+  .list { list-style: none; }
+  .list li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .list li:last-child { border-bottom: 0; }
+  .list li:hover { background: #FBF9F5; }
+  .list .name { font-weight: 700; color: var(--navy); }
+  .list .meta { font-size: 12.5px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .chip { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #EEE9E0; color: var(--muted); white-space: nowrap; }
+  .chip.ok { background: #E2EFE6; color: var(--ok); }
+  .chip.sent { background: #FBEBDD; color: var(--warn); }
+  .empty-list { color: var(--muted); font-size: 14px; padding: 8px 0; }
+
+  /* form */
+  .sec { background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
+  .sec-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 2px solid var(--ink); }
+  .sec-h h3 { font-size: 15px; font-weight: 700; }
+  .sec.mine { border: 2px solid var(--gold); }
+  .sec.mine .sec-h { background: #FBF5E4; }
+  .mine-note { font-size: 13px; color: #7a5d12; padding: 8px 14px 0; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); }
+  .cell { grid-column: span 12; display: flex; flex-direction: column; padding: 8px 14px 10px; border-bottom: 1px solid var(--line); min-width: 0; }
+  .lbl { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+  .cell.req .lbl::after { content: ' *'; color: var(--err); }
+  .cell input, .cell select { width: 100%; border: 1px solid #D8D1C4; border-radius: 8px; padding: 9px 10px; background: #FFFDF9; font-size: 16px; min-height: 42px; }
+  .cell input:focus, .cell select:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+  .cell.bad input, .cell.bad select, .cell.bad canvas { border-color: var(--err); background: #FFF6F5; }
+  .val { font-size: 15.5px; font-weight: 600; min-height: 22px; overflow-wrap: anywhere; }
+  .val .none { color: #B8B0A3; font-weight: 400; }
+  .quote { grid-column: span 12; padding: 10px 14px; font-size: 13px; color: var(--muted); font-style: italic; border-bottom: 1px solid var(--line); }
+  @media (min-width: 640px) {
+    .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s6 { grid-column: span 6; } .s8 { grid-column: span 8; }
+    .cell { border-right: 1px solid var(--line); }
+  }
+
+  canvas.pad { width: 100%; aspect-ratio: 3 / 1; border: 1px dashed #BFB6A6; border-radius: 8px; background: #FFFDF9; display: block; }
+  canvas.pad.live { touch-action: none; cursor: crosshair; border-style: solid; border-color: #D8D1C4; background: linear-gradient(transparent 74%, #E3DCCF 74%, #E3DCCF 75%, transparent 75%), #FFFDF9; }
+  .sigbar { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); margin: 4px 0 6px; }
+  .who-ro { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .signed-at { font-size: 12px; color: var(--ok); margin-top: 2px; }
+
+  .banner { border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 14.5px; }
+  .banner.info { background: #E6EEF6; color: #1B3752; }
+  .banner.ok { background: #E2EFE6; color: #24513A; }
+  .banner.warn { background: #FBEBDD; color: #7A3A12; }
+  .banner.err { background: #F8E1DF; color: #7A1F1B; }
+  .banner ul { margin: 6px 0 0 18px; }
+
+  .actions { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); backdrop-filter: blur(6px); z-index: 10; }
+  .actions .inner { max-width: 860px; margin: 0 auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .actions .grow { flex: 1; }
+
+  dialog { border: 0; border-radius: 14px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 40px); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(20, 30, 45, .5); }
+  .dlg { padding: 20px; }
+  .dlg h2 { font-family: 'Merriweather', serif; font-size: 18px; color: var(--navy); margin-bottom: 12px; }
+  .fld { display: block; margin-bottom: 12px; }
+  .fld span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .fld input { width: 100%; border: 1px solid #D8D1C4; border-radius: 8px; padding: 9px 10px; font-size: 16px; }
+  .checks label { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; cursor: pointer; }
+  .checks input { width: 20px; height: 20px; accent-color: var(--navy); }
+  .linkbox { width: 100%; font-size: 12px; font-family: ui-monospace, monospace; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #F7F4EF; height: 64px; resize: none; margin: 8px 0 12px; }
+
+  #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); background: #222; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 50; }
+  #toast.show { opacity: 1; transform: translateX(-50%); }
+  .hidden { display: none !important; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="eyebrow">Barrio Torices · Secretaría</div>
+  <h1>Formulario de bautismo y confirmación</h1>
+  <p class="sub">Miembro inscrito · completar y firmar en línea</p>
+</header>
+
+<main id="app" class="wrap"><p class="small">Cargando…</p></main>
+<div id="toast"></div>
+<datalist id="oficios"><option>Presbítero</option><option>Élder</option><option>Sumo sacerdote</option></datalist>
+
+<script type="module">
+/* ═══════════════════════════════════════════════════════════════════════
+   Módulo de formularios — Bautismo y confirmación (miembro inscrito)
+
+   Flujo:
+   1. El secretario importa el PDF que genera LCR (o crea uno en blanco).
+   2. Genera un enlace para que otra persona (obispado, padre/tutor, etc.)
+      complete su sección y firme desde el celular.
+   3. Esa persona firma y devuelve un enlace por WhatsApp.
+   4. El secretario abre el enlace devuelto, se combinan los datos y descarga
+      el PDF original con los datos y firmas estampados.
+
+   Todo el contenido viaja dentro del enlace (después de "#", que nunca se envía
+   al servidor) y se guarda solo en el dispositivo del secretario.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+
+/* ── Fechas ── */
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fmtFecha = iso => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  return m ? `${+m[3]} ${MESES[m[2] - 1]} ${m[1]}` : (iso || '');
+};
+const parseFecha = s => {
+  const m = String(s).trim().toLowerCase().match(/^(\d{1,2})\s+([a-zéá]{3})[a-zéá]*\.?\s+(\d{4})$/);
+  if (!m) return '';
+  const i = MESES.indexOf(m[2].replace('é', 'e').replace('á', 'a').slice(0, 3));
+  return i < 0 ? '' : `${m[3]}-${String(i + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+};
+const hoy = () => new Date().toLocaleDateString('en-CA');
+const fmtHora = t => new Date(t).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+
+/* ── Definición del formulario ──
+   pdf: posición en el PDF de LCR (puntos, origen arriba-izquierda; t = parte
+   superior del renglón del valor; w = ancho máximo). */
+const SEC = {
+  personal: 'Información personal',
+  entrevista: 'Información de la entrevista',
+  ordenanza: 'Información de la ordenanza',
+  padre: 'Firma del padre, madre o tutor legal',
+};
+const F = [
+  { k: 'nombre', l: 'Nombre (apellido[s], nombre[s] de pila, título)', s: 'personal', span: 8, req: 1, pdf: { x: 31.5, t: 172, w: 364 } },
+  { k: 'cedula', l: 'Número de cédula', s: 'personal', span: 4, pdf: { x: 404.2, t: 172, w: 176 } },
+  { k: 'padre', l: 'Nombre del padre', s: 'personal', span: 6, pdf: { x: 31.5, t: 193.8, w: 272 } },
+  { k: 'madre', l: 'Nombre al nacer de la madre', s: 'personal', span: 6, pdf: { x: 311.7, t: 193.8, w: 268 } },
+  { k: 'sexo', l: 'Sexo', s: 'personal', span: 4, type: 'select', opts: ['', 'Varón', 'Mujer'], pdf: { x: 31.5, t: 215.5, w: 178 } },
+  { k: 'nacimiento', l: 'Fecha de nacimiento', s: 'personal', span: 4, type: 'date', pdf: { x: 219.2, t: 215.5, w: 178 } },
+  { k: 'disponibilidad', l: 'Fecha de disponibilidad', s: 'personal', span: 4, type: 'date', pdf: { x: 404.2, t: 215.5, w: 176 } },
+  { k: 'domicilio', l: 'Domicilio', s: 'personal', span: 8, pdf: { x: 31.5, t: 238, w: 364 } },
+  { k: 'telefono', l: 'Teléfono', s: 'personal', span: 4, type: 'tel', pdf: { x: 404.2, t: 238, w: 176 } },
+  { k: 'barrio', l: 'Barrio o rama', s: 'personal', span: 6, pdf: { x: 31.5, t: 259.8, w: 272 } },
+  { k: 'estaca', l: 'Estaca o distrito', s: 'personal', span: 6, pdf: { x: 311.7, t: 259.8, w: 268 } },
+
+  { k: 'fEntrevista', l: 'Fecha de la entrevista', s: 'entrevista', span: 4, type: 'date', req: 1, pdf: { x: 406, t: 344.5, w: 172 } },
+
+  { k: 'fBautismo', l: 'Fecha del bautismo', s: 'ordenanza', span: 6, type: 'date', req: 1, pdf: { x: 31.5, t: 384.5, w: 272 } },
+  { k: 'fConfirmacion', l: 'Fecha de la confirmación', s: 'ordenanza', span: 6, type: 'date', req: 1, pdf: { x: 314.6, t: 384.5, w: 264 } },
+  { k: 'bNombre', l: 'Nombre de la persona que efectuó el bautismo', s: 'ordenanza', span: 6, req: 1, pdf: { x: 31.5, t: 406, w: 274 } },
+  { k: 'bOficio', l: 'Oficio en el sacerdocio', s: 'ordenanza', span: 3, list: 'oficios', req: 1, pdf: { x: 314.6, t: 406, w: 130 } },
+  { k: 'bCedula', l: 'Número de cédula de miembro o fecha de nacimiento', s: 'ordenanza', span: 3, pdf: { x: 522.5, t: 405.5, w: 59, sz: 7 } },
+  { k: 'cNombre', l: 'Nombre de la persona que efectuó la confirmación', s: 'ordenanza', span: 6, req: 1, pdf: { x: 31.5, t: 428, w: 274 } },
+  { k: 'cOficio', l: 'Oficio en el sacerdocio', s: 'ordenanza', span: 3, list: 'oficios', req: 1, pdf: { x: 314.6, t: 428, w: 130 } },
+  { k: 'cCedula', l: 'Número de cédula de miembro o fecha de nacimiento', s: 'ordenanza', span: 3, pdf: { x: 522.5, t: 427.5, w: 59, sz: 7 } },
+
+  { k: 'fFirma', l: 'Fecha', s: 'padre', span: 4, type: 'date', req: 1, pdf: { x: 451, t: 452, w: 128 } },
+];
+const CORTO = { personal: 'Datos', entrevista: 'Entrevista', ordenanza: 'Ordenanza', padre: 'Padre/tutor' };
+const FK = Object.fromEntries(F.map(f => [f.k, f]));
+const SIG = {
+  obispo: { s: 'entrevista', l: 'Firma de un miembro del obispado o de la presidencia de rama', corto: 'Firma del miembro del obispado', who: 'Nombre y llamamiento de quien firma', date: 'fEntrevista', box: { x: 257, y: 333.5, w: 140, h: 21.5 } },
+  padre: { s: 'padre', l: 'Firma de uno de los padres o del tutor legal (si la persona tiene menos de 18 años)', corto: 'Firma del padre, madre o tutor', who: 'Nombre de quien firma', date: 'fFirma', box: { x: 327, y: 440, w: 117, h: 22 } },
+};
+const LAYOUT = {
+  personal: ['nombre', 'cedula', 'padre', 'madre', 'sexo', 'nacimiento', 'disponibilidad', 'domicilio', 'telefono', 'barrio', 'estaca'],
+  entrevista: ['#quote', '@obispo', 'fEntrevista'],
+  ordenanza: ['fBautismo', 'fConfirmacion', 'bNombre', 'bOficio', 'bCedula', 'cNombre', 'cOficio', 'cCedula'],
+  padre: ['@padre', 'fFirma'],
+};
+const QUOTE = '“El miembro del obispado que entreviste al niño para su bautismo se asegura de que el pequeño comprenda el propósito del bautismo. También se asegura de que cada niño comprenda el convenio bautismal y que esté decidido a cumplirlo” (Manual General, 38.2.3.3).';
+
+const faltantes = (st, s) => {
+  const out = F.filter(f => f.s === s && f.req && !st.d[f.k]).map(f => f.l);
+  for (const [k, g] of Object.entries(SIG)) if (g.s === s && !st.s[k]?.p?.length) out.unshift(g.corto);
+  return out;
+};
+const secCompleta = (st, s) => faltantes(st, s).length === 0;
+const nuevoEstado = () => ({ v: 1, t: 'bautismo', id: rid(), d: {}, s: {}, h: [] });
+function rid() { const a = crypto.getRandomValues(new Uint8Array(9)); return [...a].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 14); }
+
+/* ── Codificación del enlace (JSON → deflate → base64url) ── */
+const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+async function encode(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  if ('CompressionStream' in window) {
+    const out = await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+    return 'z' + b64u(new Uint8Array(out));
+  }
+  return 'j' + b64u(bytes);
+}
+async function decode(code) {
+  const kind = code[0], bytes = unb64u(code.slice(1));
+  let txt;
+  if (kind === 'z') txt = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  else if (kind === 'j') txt = new TextDecoder().decode(bytes);
+  else throw new Error('formato');
+  const st = JSON.parse(txt);
+  if (!st || st.t !== 'bautismo' || typeof st.d !== 'object') throw new Error('formato');
+  st.s ||= {}; st.h ||= [];
+  // Sanear: solo campos conocidos y texto plano
+  st.d = Object.fromEntries(Object.entries(st.d).filter(([k, v]) => FK[k] && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 200)]));
+  st.s = Object.fromEntries(Object.entries(st.s).filter(([k, v]) => SIG[k] && v && Array.isArray(v.p))
+    .map(([k, v]) => [k, { p: v.p.filter(Array.isArray).map(a => a.filter(Number.isFinite)), n: String(v.n || '').slice(0, 120), t: +v.t || 0 }]));
+  st.p = Array.isArray(st.p) ? st.p.filter(s => SEC[s]) : [];
+  st.c = Array.isArray(st.c) ? st.c.filter(s => SEC[s]) : [];
+  return st;
+}
+const baseURL = () => location.href.split('#')[0];
+
+/* ── Almacenamiento local (solo en el dispositivo del secretario) ── */
+const DB = {
+  all() { try { return JSON.parse(localStorage.getItem('bt-forms') || '{}'); } catch { return {}; } },
+  get(id) { return this.all()[id]; },
+  put(rec) { const a = this.all(); rec.upd = Date.now(); a[rec.id] = rec; localStorage.setItem('bt-forms', JSON.stringify(a)); },
+  del(id) { const a = this.all(); delete a[id]; localStorage.setItem('bt-forms', JSON.stringify(a)); },
+};
+const CFG = {
+  get() { try { return JSON.parse(localStorage.getItem('bt-config') || '{}'); } catch { return {}; } },
+  set(o) { localStorage.setItem('bt-config', JSON.stringify({ ...this.get(), ...o })); },
+};
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('bt-pdfs', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('pdf');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function pdfOp(mode, fn) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('pdf', mode); const r = fn(tx.objectStore('pdf')); tx.oncomplete = () => res(r?.result); tx.onerror = () => rej(tx.error); }); }
+const pdfPut = (id, buf) => pdfOp('readwrite', s => s.put(buf, id));
+const pdfGet = id => pdfOp('readonly', s => s.get(id)).catch(() => null);
+const pdfDel = id => pdfOp('readwrite', s => s.delete(id)).catch(() => null);
+
+/* ── Utilidades UI ── */
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2400); }
+async function copiar(txt) { try { await navigator.clipboard.writeText(txt); toast('Enlace copiado'); } catch { prompt('Copie el enlace:', txt); } }
+async function compartir(title, text, url) {
+  if (navigator.share) { try { await navigator.share({ title, text, url }); } catch { /* cancelado */ } }
+  else copiar(url);
+}
+const telWA = n => { let d = String(n || '').replace(/\D/g, ''); if (d.length === 10 && d[0] === '3') d = '57' + d; return d; };
+const waURL = (tel, text) => `https://wa.me/${telWA(tel)}?text=${encodeURIComponent(text)}`;
+function descargar(bytes, nombre) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: nombre });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+const nombreArchivo = st => 'Bautismo_' + (st.d.nombre || 'formulario').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '') + '.pdf';
+
+/* ── Firma: trazos en coordenadas lógicas 600×200 ── */
+const SW = 600, SH = 200;
+function trazar(pts, M, Q, L) {
+  M(pts[0], pts[1]);
+  if (pts.length <= 4) { L(pts[pts.length - 2], pts[pts.length - 1]); return; }
+  for (let i = 2; i < pts.length - 2; i += 2) Q(pts[i], pts[i + 1], (pts[i] + pts[i + 2]) / 2, (pts[i + 1] + pts[i + 3]) / 2);
+  L(pts[pts.length - 2], pts[pts.length - 1]);
+}
+class SigPad {
+  constructor(cv, strokes, live, onChange) {
+    Object.assign(this, { cv, live, onChange, st: strokes ? structuredClone(strokes) : [], cur: null });
+    new ResizeObserver(() => this.draw()).observe(cv);
+    if (!live) return;
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); this.cur = []; this.st.push(this.cur); this.add(e); this.draw(); });
+    cv.addEventListener('pointermove', e => { if (!this.cur) return; for (const ev of (e.getCoalescedEvents?.() || [e])) this.add(ev); this.draw(); });
+    const end = () => {
+      if (!this.cur) return;
+      if (this.cur.length === 2) this.cur.push(this.cur[0] + 2, this.cur[1]);
+      this.cur = null; this.draw(); this.onChange(this.st);
+    };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  }
+  add(e) {
+    const r = this.cv.getBoundingClientRect();
+    const x = Math.max(0, Math.min(SW, Math.round((e.clientX - r.left) / r.width * SW)));
+    const y = Math.max(0, Math.min(SH, Math.round((e.clientY - r.top) / r.height * SH)));
+    const c = this.cur, n = c.length;
+    if (n && Math.hypot(x - c[n - 2], y - c[n - 1]) < 3) return;
+    c.push(x, y);
+  }
+  clear() { this.st = []; this.draw(); this.onChange(this.st); }
+  draw() {
+    const r = this.cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+    if (!r.width) return;
+    this.cv.width = Math.round(r.width * d); this.cv.height = Math.round(r.height * d);
+    const ctx = this.cv.getContext('2d');
+    ctx.setTransform(this.cv.width / SW, 0, 0, this.cv.height / SH, 0, 0);
+    Object.assign(ctx, { lineWidth: 3.4, lineCap: 'round', lineJoin: 'round', strokeStyle: '#14213d' });
+    for (const s of this.st) {
+      if (s.length < 2) continue;
+      ctx.beginPath();
+      trazar(s, (x, y) => ctx.moveTo(x, y), (a, b, x, y) => ctx.quadraticCurveTo(a, b, x, y), (x, y) => ctx.lineTo(x, y));
+      ctx.stroke();
+    }
+  }
+}
+
+/* ═════════════════════  VISTAS  ═════════════════════ */
+
+async function route() {
+  const h = location.hash;
+  window.scrollTo(0, 0);
+  if (h.startsWith('#f=')) return abrirEnlace(h.slice(3));
+  const m = /^#\/e\/([\w-]+)/.exec(h);
+  if (m && DB.get(m[1])) return editor(DB.get(m[1]), 'clerk');
+  inicio();
+}
+window.addEventListener('hashchange', route);
+
+/* ── Inicio (secretario) ── */
+function inicio() {
+  const cfg = CFG.get();
+  const recs = Object.values(DB.all()).sort((a, b) => b.upd - a.upd);
+  app.innerHTML = `
+    <div class="card">
+      <h2>Nuevo formulario</h2>
+      <p>Suba el PDF del formulario que genera LCR (puede seleccionar varios a la vez) o empiece uno en blanco.</p>
+      <div class="btns">
+        <label class="btn">📄 Importar PDF de LCR<input id="imp" type="file" accept="application/pdf,.pdf" multiple hidden></label>
+        <button class="btn alt" id="nuevo">＋ Formulario en blanco</button>
+      </div>
+      <p id="impMsg" class="small" style="margin-top:10px"></p>
+    </div>
+
+    <div class="card">
+      <h2>Formularios (${recs.length})</h2>
+      ${recs.length ? `<ul class="list">${recs.map(itemLista).join('')}</ul>` : '<p class="empty-list">Todavía no hay formularios. Importe un PDF para empezar.</p>'}
+    </div>
+
+    <div class="card">
+      <details ${cfg.wa ? '' : 'open'}>
+        <summary>Configuración del secretario</summary>
+        <p class="small" style="margin-top:8px">Su número de WhatsApp se incluye en cada enlace para que la persona le devuelva el formulario firmado con un solo toque.</p>
+        <label class="fld"><span>Su nombre</span><input id="cfgN" value="${esc(cfg.nombre)}" placeholder="Hno. …"></label>
+        <label class="fld"><span>Su WhatsApp (con indicativo, p. ej. 57 300 123 4567)</span><input id="cfgW" inputmode="tel" value="${esc(cfg.wa)}"></label>
+      </details>
+    </div>
+
+    <p class="small">🔒 Los datos se guardan solo en este dispositivo y viajan dentro de los enlaces que usted envía (la parte después de “#” nunca llega al servidor). Borre los formularios una vez archivados.</p>`;
+
+  $('#nuevo').onclick = () => { const rec = { id: '', st: nuevoEstado(), orig: {} }; rec.id = rec.st.id; DB.put(rec); location.hash = '#/e/' + rec.id; };
+  $('#imp').onchange = e => importar([...e.target.files]);
+  $('#cfgN').oninput = e => CFG.set({ nombre: e.target.value.trim() });
+  $('#cfgW').oninput = e => CFG.set({ wa: e.target.value.trim() });
+  $$('.list li').forEach(li => li.onclick = () => { location.hash = '#/e/' + li.dataset.id; });
+}
+function itemLista(rec) {
+  const st = rec.st;
+  const chips = Object.keys(SEC).map(s => {
+    const ok = secCompleta(st, s), sent = rec.pend?.secs?.includes(s);
+    return `<span class="chip ${ok ? 'ok' : sent ? 'sent' : ''}">${ok ? '✓' : sent ? '⏳' : '○'} ${CORTO[s]}</span>`;
+  }).join('');
+  return `<li data-id="${esc(rec.id)}"><div><div class="name">${esc(st.d.nombre || 'Sin nombre')}</div>
+    <div class="meta">${esc(st.d.cedula || '')}${rec.pend ? ` · enviado a ${esc(rec.pend.to || 'alguien')}` : ''} · ${fmtHora(rec.upd)}</div>
+    <div class="chips">${chips}</div></div><span aria-hidden="true">›</span></li>`;
+}
+
+/* ── Importar PDF de LCR ── */
+let pdfjs;
+async function cargarPdfjs() {
+  if (pdfjs) return pdfjs;
+  pdfjs = await import('./vendor/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.min.mjs', location.href).href;
+  return pdfjs;
+}
+async function leerPdf(buf) {
+  const lib = await cargarPdfjs();
+  const doc = await lib.getDocument({ data: buf.slice(0) }).promise;
+  const page = await doc.getPage(1);
+  const vp = page.getViewport({ scale: 1 });
+  const items = (await page.getTextContent()).items.filter(i => i.str.trim());
+  const texto = items.map(i => i.str).join(' ');
+  if (!/bautismo y confirmaci/i.test(texto)) throw new Error('No parece ser un formulario de bautismo y confirmación.');
+  const d = {};
+  for (const f of F.filter(f => f.s === 'personal')) {
+    const base = f.pdf.t + 7; // línea base aproximada del valor
+    const hits = items.filter(i => {
+      const x = i.transform[4], y = vp.height - i.transform[5];
+      return Math.abs(y - base) < 3.5 && x >= f.pdf.x - 4 && x < f.pdf.x + f.pdf.w;
+    }).sort((a, b) => a.transform[4] - b.transform[4]);
+    let v = hits.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+    if (f.type === 'date') v = parseFecha(v) || '';
+    if (f.type === 'select') v = /^mu/i.test(v) ? 'Mujer' : /^var/i.test(v) ? 'Varón' : '';
+    if (v) d[f.k] = v;
+  }
+  return d;
+}
+async function importar(files) {
+  const msg = $('#impMsg');
+  let ok = 0, last;
+  for (const file of files) {
+    msg.textContent = `Leyendo ${file.name}…`;
+    try {
+      const buf = await file.arrayBuffer();
+      const d = await leerPdf(buf);
+      const st = nuevoEstado(); st.d = { ...d };
+      const rec = { id: st.id, st, orig: { ...d }, archivo: file.name };
+      await pdfPut(rec.id, buf);
+      DB.put(rec); ok++; last = rec.id;
+    } catch (e) {
+      console.error(e);
+      msg.textContent = `⚠️ ${file.name}: ${e.message || 'no se pudo leer'}`;
+      await new Promise(r => setTimeout(r, 1800));
+    }
+  }
+  if (ok === 1) location.hash = '#/e/' + last;
+  else { inicio(); toast(`${ok} formulario(s) importado(s)`); }
+}
+
+/* ── Abrir un enlace recibido ── */
+async function abrirEnlace(code) {
+  let st;
+  try { st = await decode(code); }
+  catch { app.innerHTML = `<div class="banner err">Este enlace está incompleto o dañado. Pida que se lo envíen de nuevo (a veces WhatsApp corta los enlaces muy largos: copie el mensaje completo).</div>`; return; }
+  const local = DB.get(st.id);
+  if (st.p.length) {
+    // Solicitud de completar/firmar
+    return editor({ id: st.id, st }, 'recipient', { esMio: !!local });
+  }
+  // Formulario devuelto al secretario
+  const rec = local ? combinar(local, st) : { id: st.id, st: { ...st, p: [], c: [] }, orig: {} };
+  DB.put(rec);
+  history.replaceState(null, '', '#/e/' + rec.id);
+  editor(rec, 'clerk', { recibido: st.h.at(-1), nuevo: !local });
+}
+function combinar(rec, inc) {
+  const st = structuredClone(rec.st), secs = inc.c || [];
+  for (const f of F) {
+    if (secs.includes(f.s)) st.d[f.k] = inc.d[f.k] || '';
+    else if (!st.d[f.k] && inc.d[f.k]) st.d[f.k] = inc.d[f.k];
+  }
+  for (const [k, g] of Object.entries(SIG)) {
+    if (inc.s[k] && (secs.includes(g.s) || !st.s[k])) st.s[k] = inc.s[k];
+  }
+  const vistos = new Set(st.h.map(h => h.t));
+  st.h = [...st.h, ...inc.h.filter(h => !vistos.has(h.t))].sort((a, b) => a.t - b.t);
+  const pend = rec.pend ? { ...rec.pend, secs: rec.pend.secs.filter(s => !secs.includes(s)) } : null;
+  return { ...rec, st, pend: pend?.secs.length ? pend : null };
+}
+
+/* ── Editor ──
+   mode: 'clerk' (todo editable) | 'recipient' (solo las secciones solicitadas) */
+function editor(rec, mode, opts = {}) {
+  const st = rec.st;
+  if (mode === 'recipient' && !opts.restaurado) {
+    // Recuperar lo que la persona ya había llenado si recargó la página
+    try {
+      const dr = JSON.parse(sessionStorage.getItem('bt-draft-' + st.id) || 'null');
+      if (dr) { Object.assign(st.d, dr.d); Object.assign(st.s, dr.s); }
+    } catch { }
+    opts = { ...opts, restaurado: true };
+  }
+  const mine = mode === 'recipient' ? st.p : Object.keys(SEC);
+  const editable = s => mine.includes(s);
+  const pads = {};
+
+  const cellHTML = key => {
+    if (key === '#quote') return `<div class="quote">${esc(QUOTE)}</div>`;
+    if (key[0] === '@') {
+      const k = key.slice(1), g = SIG[k], sg = st.s[k], ed = editable(g.s);
+      return `<div class="cell s8 ${ed ? 'req' : ''}" data-sigcell="${k}"><span class="lbl">${esc(g.l)}</span>
+        <canvas class="pad ${ed ? 'live' : ''}" data-pad="${k}" aria-label="Área de firma"></canvas>
+        ${ed ? `<div class="sigbar"><span>Firme con el dedo dentro del recuadro</span><button type="button" class="link" data-clear="${k}">Borrar firma</button></div>
+                <input data-who="${k}" placeholder="${esc(g.who)}" value="${esc(sg?.n)}" autocomplete="name">`
+             : (sg?.n ? `<div class="who-ro">${esc(sg.n)}</div>` : '')}
+        ${sg?.t ? `<div class="signed-at">Firmado el ${esc(fmtHora(sg.t))}</div>` : ''}
+      </div>`;
+    }
+    const f = FK[key], v = st.d[f.k] || '', ed = editable(f.s);
+    let inp;
+    if (!ed) inp = `<div class="val">${v ? esc(f.type === 'date' ? fmtFecha(v) : v) : '<span class="none">—</span>'}</div>`;
+    else if (f.type === 'select') inp = `<select data-k="${f.k}">${f.opts.map(o => `<option value="${esc(o)}" ${o === v ? 'selected' : ''}>${o ? esc(o) : 'Seleccione…'}</option>`).join('')}</select>`;
+    else inp = `<input data-k="${f.k}" type="${f.type === 'date' ? 'date' : f.type === 'tel' ? 'tel' : 'text'}" value="${esc(v)}" ${f.list ? `list="${f.list}"` : ''} autocomplete="off">`;
+    return `<label class="cell s${f.span} ${f.req && ed && mode === 'recipient' ? 'req' : ''}" data-cell="${f.k}"><span class="lbl">${esc(f.l)}</span>${inp}</label>`;
+  };
+
+  const secHTML = s => {
+    const visible = mode === 'clerk' || editable(s) || s === 'personal';
+    if (!visible) return '';
+    const ok = secCompleta(st, s), sent = rec.pend?.secs?.includes(s);
+    const badge = mode === 'clerk'
+      ? `<span class="chip ${ok ? 'ok' : sent ? 'sent' : ''}">${ok ? '✓ Completo' : sent ? `⏳ Enviado a ${esc(rec.pend.to || '…')}` : 'Pendiente'}</span>` : '';
+    return `<section class="sec ${mode === 'recipient' && editable(s) ? 'mine' : ''}" data-sec="${s}">
+      <div class="sec-h"><h3>${esc(SEC[s])}</h3>${badge}</div>
+      ${mode === 'recipient' && editable(s) ? `<p class="mine-note">✍️ Por favor complete esta sección</p>` : ''}
+      <div class="grid">${LAYOUT[s].map(cellHTML).join('')}</div></section>`;
+  };
+
+  let banner = '';
+  if (mode === 'recipient') {
+    banner = `<div class="banner info"><b>${st.to ? `Hola, ${esc(st.to)}.` : 'Hola.'}</b> El secretario del barrio le pide completar y firmar
+      ${st.p.map(s => `<b>${esc(SEC[s].toLowerCase())}</b>`).join(' y ')} del formulario de bautismo de <b>${esc(st.d.nombre || '—')}</b>.
+      Al terminar, toque <b>“Firmar y devolver”</b>.</div>
+      ${opts.esMio ? `<div class="banner warn">Este formulario es suyo. <a href="#/e/${esc(st.id)}">Abrirlo como secretario</a></div>` : ''}`;
+  } else {
+    if (opts.recibido) banner += `<div class="banner ok">📥 Formulario recibido${opts.recibido.n ? ` de <b>${esc(opts.recibido.n)}</b>` : ''} (${esc((opts.recibido.c || []).map(s => SEC[s]).join(', '))}) — ${esc(fmtHora(opts.recibido.t))}
+      ${opts.nuevo ? '<br>No había copia en este dispositivo; si tiene el PDF original de LCR, adjúntelo para imprimir sobre él.' : ''}</div>`;
+    const completo = Object.keys(SEC).every(s => secCompleta(st, s));
+    if (completo) banner += `<div class="banner ok">✅ Todas las secciones están completas. Descargue el PDF para archivarlo y registre la ordenanza en LCR.</div>`;
+  }
+
+  const hist = st.h.length && mode === 'clerk' ? `<div class="card"><h2>Historial</h2>${st.h.map(h =>
+    `<p class="small">${esc(fmtHora(h.t))} — ${esc(h.n || 'Alguien')} completó: ${esc((h.c || []).map(s => SEC[s]).join(', '))}</p>`).join('')}</div>` : '';
+
+  app.innerHTML = `${banner}<form id="frm" novalidate>${Object.keys(SEC).map(secHTML).join('')}</form>${hist}
+    <div id="errs"></div>
+    <div class="actions"><div class="inner">${mode === 'clerk' ? `
+      <button class="btn alt" id="volver">← Volver</button><span class="grow"></span>
+      <button class="btn alt" id="menu">⋯ Más</button>
+      <button class="btn alt" id="pdf">⬇ PDF</button>
+      <button class="btn gold" id="enviar">Enviar para firmar</button>` : `
+      <span class="grow"></span><button class="btn gold" id="devolver">✍️ Firmar y devolver</button>`}
+    </div></div>`;
+
+  // Guardado
+  const guardar = mode === 'clerk' ? () => { DB.put(rec); } : () => { try { sessionStorage.setItem('bt-draft-' + st.id, JSON.stringify({ d: st.d, s: st.s })); } catch { } };
+
+  $('#frm').addEventListener('input', e => {
+    const k = e.target.dataset.k, w = e.target.dataset.who;
+    if (k) st.d[k] = e.target.value.trim();
+    if (w && st.s[w]) st.s[w].n = e.target.value.trim();
+    e.target.closest('.cell')?.classList.remove('bad');
+    if (!$('.bad')) $('#errs').innerHTML = '';
+    guardar();
+  });
+  $$('canvas[data-pad]').forEach(cv => {
+    const k = cv.dataset.pad, g = SIG[k], ed = editable(g.s);
+    pads[k] = new SigPad(cv, st.s[k]?.p, ed, strokes => {
+      if (strokes.length) {
+        const who = $(`[data-who="${k}"]`)?.value.trim() || st.s[k]?.n || '';
+        st.s[k] = { p: strokes, n: who, t: Date.now() };
+        if (!st.d[g.date]) { st.d[g.date] = hoy(); const inp = $(`[data-k="${g.date}"]`); if (inp) { inp.value = st.d[g.date]; inp.closest('.cell').classList.remove('bad'); } }
+      } else delete st.s[k];
+      cv.closest('.cell').classList.remove('bad');
+      if (!$('.bad')) $('#errs').innerHTML = '';
+      guardar();
+    });
+  });
+  $$('[data-clear]').forEach(b => b.onclick = () => pads[b.dataset.clear].clear());
+
+  if (mode === 'clerk') {
+    $('#volver').onclick = () => { location.hash = ''; };
+    $('#enviar').onclick = () => dialogoEnviar(rec);
+    $('#pdf').onclick = async e => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = 'Generando…';
+      try { descargar(await generarPdf(rec), nombreArchivo(st)); }
+      catch (err) { console.error(err); alert('No se pudo generar el PDF: ' + err.message); }
+      b.disabled = false; b.textContent = '⬇ PDF';
+    };
+    $('#menu').onclick = () => dialogoMas(rec);
+  } else {
+    $('#devolver').onclick = () => devolver(rec);
+  }
+}
+
+/* ── Validación y devolución (destinatario) ── */
+function marcarFaltantes(st, secs) {
+  let lista = [];
+  for (const s of secs) {
+    for (const f of F.filter(f => f.s === s && f.req && !st.d[f.k])) { $(`[data-cell="${f.k}"]`)?.classList.add('bad'); lista.push(f.l === 'Fecha' ? 'Fecha de la firma del padre o tutor' : f.l); }
+    for (const [k, g] of Object.entries(SIG)) if (g.s === s && !st.s[k]?.p?.length) { $(`[data-sigcell="${k}"]`)?.classList.add('bad'); lista.unshift(g.corto); }
+  }
+  return lista;
+}
+async function devolver(rec) {
+  const st = rec.st;
+  const falta = marcarFaltantes(st, st.p);
+  const errs = $('#errs');
+  if (falta.length) {
+    errs.innerHTML = `<div class="banner err">Falta completar:<ul>${[...new Set(falta)].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    $('.bad')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const firmante = Object.entries(SIG).filter(([, g]) => st.p.includes(g.s)).map(([k]) => st.s[k]?.n).find(Boolean) || st.to || '';
+  const out = { ...st, c: st.p, p: [], h: [...st.h, { c: st.p, n: firmante, t: Date.now() }] };
+  delete out.to;
+  const url = baseURL() + '#f=' + await encode(out);
+  const txt = `Formulario de bautismo de ${st.d.nombre || ''} completado${firmante ? ' por ' + firmante : ''}. Ábralo aquí para archivarlo:\n${url}`;
+  try { sessionStorage.removeItem('bt-draft-' + st.id); } catch { }
+  window.scrollTo(0, 0);
+  app.innerHTML = `<div class="card">
+      <h2>✅ ¡Gracias! Último paso: devuélvalo</h2>
+      <p>Su firma quedó guardada dentro de un enlace. <b>Envíelo al secretario</b> para que quede archivado.</p>
+      <div class="btns" style="margin:14px 0">
+        ${st.r ? `<a class="btn wa" href="${esc(waURL(st.r, txt))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>` : ''}
+        <button class="btn ${st.r ? 'alt' : 'wa'}" id="share">${navigator.share ? 'Compartir…' : 'Copiar enlace'}</button>
+        ${navigator.share ? '<button class="btn alt" id="copy">Copiar enlace</button>' : ''}
+      </div>
+      <p class="small">Si cierra esta página sin enviarlo, tendrá que volver a firmar desde el enlace original.</p>
+      <button class="link" id="back">← Volver a revisar</button>
+    </div>`;
+  $('#share').onclick = () => compartir('Formulario de bautismo', txt.split('\n')[0], url);
+  $('#copy') && ($('#copy').onclick = () => copiar(url));
+  $('#back').onclick = () => editor(rec, 'recipient');
+}
+
+/* ── Diálogos del secretario ── */
+function dialogo(html) {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<div class="dlg">${html}</div>`;
+  document.body.append(d);
+  d.addEventListener('close', () => d.remove());
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  d.showModal();
+  return d;
+}
+function dialogoEnviar(rec) {
+  const st = rec.st, cfg = CFG.get();
+  const pendientes = Object.keys(SEC).filter(s => s !== 'personal' && !secCompleta(st, s));
+  const def = pendientes.filter(s => s !== 'ordenanza');
+  const d = dialogo(`
+    <h2>Enviar para completar y firmar</h2>
+    <p class="small" style="margin-bottom:10px">Elija qué debe completar la persona. Las demás secciones las verá solo para leer (o no las verá).</p>
+    <div class="checks">${Object.keys(SEC).map(s => `<label><input type="checkbox" value="${s}" ${def.includes(s) ? 'checked' : ''}>
+      <span>${esc(SEC[s])}${secCompleta(st, s) ? ' <span class="chip ok">✓</span>' : ''}</span></label>`).join('')}</div>
+    <label class="fld" style="margin-top:10px"><span>¿A quién se lo envía? (nombre)</span><input id="dTo" placeholder="Ej.: Hno. Torres / Obispo Pérez" value="${esc(rec.pend?.to || '')}"></label>
+    <label class="fld"><span>WhatsApp de esa persona (opcional)</span><input id="dTel" inputmode="tel" value="${esc(rec.pend?.tel || (st.p?.length ? '' : st.d.telefono || ''))}"></label>
+    <label class="fld"><span>Su WhatsApp, para que se lo devuelvan</span><input id="dMe" inputmode="tel" value="${esc(cfg.wa)}"></label>
+    <div id="dOut" class="hidden">
+      <textarea class="linkbox" id="dLink" readonly></textarea>
+      <div class="btns"><a class="btn wa" id="dWA" target="_blank" rel="noopener">Abrir WhatsApp</a><button class="btn alt" id="dCopy">Copiar</button>${navigator.share ? '<button class="btn alt" id="dShare">Compartir…</button>' : ''}</div>
+    </div>
+    <div class="btns" style="margin-top:14px;justify-content:flex-end"><button class="btn alt" id="dClose">Cerrar</button><button class="btn" id="dGen">Generar enlace</button></div>`);
+  $('#dClose', d).onclick = () => d.close();
+  $('#dGen', d).onclick = async () => {
+    const secs = $$('.checks input:checked', d).map(i => i.value);
+    if (!secs.length) return toast('Seleccione al menos una sección');
+    const to = $('#dTo', d).value.trim(), tel = $('#dTel', d).value.trim(), me = $('#dMe', d).value.trim();
+    if (me) CFG.set({ wa: me });
+    const out = { ...st, p: secs, c: [], to, r: me ? telWA(me) : '' };
+    const url = baseURL() + '#f=' + await encode(out);
+    const txt = `Hola${to ? ' ' + to : ''}, le saluda ${CFG.get().nombre || 'el secretario del barrio'}. Por favor complete y firme (${secs.map(s => SEC[s].toLowerCase()).join(', ')}) el formulario de bautismo de ${st.d.nombre || ''}:\n${url}`;
+    rec.pend = { secs, to, tel, at: Date.now() };
+    DB.put(rec);
+    $('#dOut', d).classList.remove('hidden');
+    $('#dLink', d).value = url;
+    $('#dWA', d).href = tel ? waURL(tel, txt) : `https://wa.me/?text=${encodeURIComponent(txt)}`;
+    $('#dCopy', d).onclick = () => copiar(url);
+    $('#dShare', d) && ($('#dShare', d).onclick = () => compartir('Formulario de bautismo', txt.split('\n')[0], url));
+    $('#dGen', d).textContent = 'Regenerar';
+  };
+  d.addEventListener('close', () => { if (rec.pend) editor(DB.get(rec.id), 'clerk'); });
+}
+async function dialogoMas(rec) {
+  const tiene = !!(await pdfGet(rec.id));
+  const d = dialogo(`
+    <h2>Más opciones</h2>
+    <p class="small">PDF original de LCR: <b>${tiene ? '✓ adjunto' : 'no adjunto'}</b>. ${tiene ? 'Los datos y firmas se imprimen sobre él.' : 'Sin él, se genera el PDF con una plantilla equivalente.'}</p>
+    <div class="btns" style="flex-direction:column;align-items:stretch;margin-top:12px">
+      <label class="btn alt">📎 ${tiene ? 'Reemplazar' : 'Adjuntar'} PDF original<input type="file" id="mAdj" accept="application/pdf,.pdf" hidden></label>
+      <button class="btn alt" id="mPrev">👁 Vista previa del PDF</button>
+      ${rec.pend ? '<button class="btn alt" id="mPend">Marcar como no enviado</button>' : ''}
+      <button class="btn danger" id="mDel">🗑 Eliminar formulario</button>
+      <button class="btn alt" id="mClose">Cerrar</button>
+    </div>`);
+  $('#mClose', d).onclick = () => d.close();
+  $('#mAdj', d).onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const buf = await f.arrayBuffer(), datos = await leerPdf(buf);
+      await pdfPut(rec.id, buf);
+      rec.orig = datos;
+      for (const [k, v] of Object.entries(datos)) if (!rec.st.d[k]) rec.st.d[k] = v;
+      DB.put(rec); d.close(); editor(rec, 'clerk'); toast('PDF original adjunto');
+    } catch (err) { alert(err.message); }
+  };
+  $('#mPrev', d).onclick = async () => {
+    const w = window.open('', '_blank');
+    const bytes = await generarPdf(rec);
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    if (w) w.location = url; else descargar(bytes, nombreArchivo(rec.st));
+  };
+  $('#mPend', d) && ($('#mPend', d).onclick = () => { rec.pend = null; DB.put(rec); d.close(); editor(rec, 'clerk'); });
+  $('#mDel', d).onclick = async () => {
+    if (!confirm(`¿Eliminar el formulario de ${rec.st.d.nombre || 'sin nombre'} de este dispositivo?`)) return;
+    DB.del(rec.id); await pdfDel(rec.id); d.close(); location.hash = '';
+  };
+}
+
+/* ═════════════════════  PDF  ═════════════════════ */
+function cargarScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('No se pudo cargar ' + src)); document.head.append(s); }); }
+const winAnsi = s => String(s).normalize('NFC').replace(/[^\x20-\x7E\xA0-\xFF]/g, c => ({ '’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '...' }[c] ?? ''));
+
+async function generarPdf(rec) {
+  if (!window.PDFLib) await cargarScript('./vendor/pdf-lib.min.js');
+  const { PDFDocument, StandardFonts, rgb, LineCapStyle } = window.PDFLib;
+  const st = rec.st, orig = rec.orig || {};
+  const buf = await pdfGet(rec.id);
+  let doc, page, plantilla = false;
+  if (buf) { doc = await PDFDocument.load(buf); page = doc.getPage(0); }
+  else { doc = await PDFDocument.create(); page = doc.addPage([612, 792]); plantilla = true; }
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  if (plantilla) await dibujarPlantilla(doc, page);
+  const H = page.getHeight(), negro = rgb(0, 0, 0), blanco = rgb(1, 1, 1);
+
+  for (const f of F) {
+    const v = st.d[f.k] || '';
+    if (!plantilla && (orig[f.k] || '') === v) continue; // ya impreso en el original
+    if (!plantilla && orig[f.k]) page.drawRectangle({ x: f.pdf.x - 1.5, y: H - (f.pdf.t + 9.6), width: f.pdf.w + 1.5, height: 9.8, color: blanco });
+    if (!v) continue;
+    let txt = winAnsi(f.type === 'date' ? fmtFecha(v) : v), size = f.pdf.sz || 8.5;
+    while (size > 5.5 && font.widthOfTextAtSize(txt, size) > f.pdf.w) size -= 0.25;
+    while (txt.length > 1 && font.widthOfTextAtSize(txt, size) > f.pdf.w) txt = txt.slice(0, -1);
+    page.drawText(txt, { x: f.pdf.x, y: H - (f.pdf.t + 7.3), size, font, color: negro });
+  }
+
+  for (const [k, g] of Object.entries(SIG)) {
+    const strokes = st.s[k]?.p?.filter(s => s.length >= 2);
+    if (!strokes?.length) continue;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const s of strokes) for (let i = 0; i < s.length; i += 2) { x0 = Math.min(x0, s[i]); x1 = Math.max(x1, s[i]); y0 = Math.min(y0, s[i + 1]); y1 = Math.max(y1, s[i + 1]); }
+    const w = Math.max(x1 - x0, 1), h = Math.max(y1 - y0, 1), pad = 1.5;
+    const bw = g.box.w - 2 * pad, bh = g.box.h - 2 * pad;
+    const sc = Math.min(bw / w, bh / h);
+    const path = strokes.map(s => { let p = ''; trazar(s, (x, y) => p += `M${x - x0} ${y - y0}`, (a, b, x, y) => p += `Q${a - x0} ${b - y0} ${x - x0} ${y - y0}`, (x, y) => p += `L${x - x0} ${y - y0}`); return p; }).join('');
+    page.drawSvgPath(path, {
+      x: g.box.x + pad, y: H - (g.box.y + pad + (bh - h * sc) / 2), scale: sc,
+      borderColor: rgb(0.05, 0.1, 0.3), borderWidth: 0.85 / sc, borderLineCap: LineCapStyle.Round,
+    });
+  }
+  doc.setTitle('Formulario de bautismo y confirmación — ' + winAnsi(st.d.nombre || ''));
+  doc.setSubject('Firmado electrónicamente: ' + Object.entries(SIG).filter(([k]) => st.s[k]).map(([k]) => `${winAnsi(st.s[k].n || k)} (${fmtHora(st.s[k].t)})`).join('; '));
+  return doc.save();
+}
+
+/* Plantilla equivalente para cuando no se tiene el PDF original */
+async function dibujarPlantilla(doc, page) {
+  const { StandardFonts, rgb } = window.PDFLib;
+  const f = await doc.embedFont(StandardFonts.Helvetica), b = await doc.embedFont(StandardFonts.HelveticaBold),
+        it = await doc.embedFont(StandardFonts.HelveticaOblique), tr = await doc.embedFont(StandardFonts.TimesRoman);
+  const H = 792, k = rgb(0, 0, 0);
+  const T = (x, top, s, size = 7.8, font = f) => page.drawText(winAnsi(s), { x, y: H - top - size * 0.82, size, font, color: k });
+  const hl = (y, t = 0.7, x0 = 28, x1 = 583) => page.drawLine({ start: { x: x0, y: H - y }, end: { x: x1, y: H - y }, thickness: t, color: k });
+  const vl = (x, y0, y1) => page.drawLine({ start: { x, y: H - y0 }, end: { x, y: H - y1 }, thickness: 0.7, color: k });
+
+  [['LA IGLESIA DE', 9], ['JESUCRISTO', 15], ['DE LOS SANTOS', 8], ['DE LOS ÚLTIMOS DÍAS', 8]].reduce((y, [s, sz]) => {
+    const w = tr.widthOfTextAtSize(winAnsi(s), sz); T(88 - w / 2, y, s, sz, tr); return y + sz + 3;
+  }, 66);
+  T(164.9, 62, 'Formulario de bautismo y confirmación (miembro inscrito)', 11.5, b);
+  ['Complete este formulario cuando entreviste a un miembro inscrito que vaya a ser bautizado y confirmado.',
+   'El progenitor o tutor legal de la persona que va a bautizarse debe firmar y poner la fecha en este',
+   'formulario. Una vez efectuadas las ordenanzas, entregue el formulario lleno al secretario, quien deberá',
+   'utilizar LCR para registrar la información de la ordenación e imprimir un certificado para el miembro.',
+   'Archive el formulario hasta la próxima auditoría de cédulas de miembro.'].forEach((s, i) => T(157.4, 82 + 12 * i, s, 9.3));
+
+  hl(143.3, 2.2);
+  T(28.5, 148.5, 'Información personal', 8.6, b); hl(161.6, 1.4);
+  [183, 205.2, 227.5, 249.1].forEach(y => hl(y)); hl(271.8, 1.4);
+  vl(399.5, 161.6, 183); vl(306.5, 183, 205.2); vl(213.5, 205.2, 227.5); vl(399.5, 205.2, 249.1); vl(306.5, 249.1, 271.8);
+  T(28.5, 276.5, 'Información de la entrevista', 8.6, b); hl(289.8, 1.4);
+  ['“El miembro del obispado que entreviste al niño para su bautismo se asegura de que el pequeño comprenda el propósito del bautismo.',
+   'También se asegura de que cada niño comprenda el convenio bautismal y que esté decidido a cumplirlo” (Manual General: Servir en',
+   'La Iglesia de Jesucristo de los Santos de los Últimos Días, 38.2.3.3).'].forEach((s, i) => T(28.5, 298.5 + 9 * i, s, 8.1));
+  hl(333, 0.9); hl(355.3, 1.4); vl(400.5, 333, 355.3);
+  T(28.5, 360, 'Información de la ordenanza', 8.6, b); hl(373.3, 1.4);
+  hl(395.3); hl(416.9); hl(439.5, 1.4); hl(462.2);
+  vl(309, 373.3, 395.3); vl(309, 395.3, 439.5); vl(446.5, 395.3, 439.5); vl(446.5, 439.5, 462.2);
+
+  const L = [[28.5, 163, 'Nombre (apellido[s], nombre[s] de pila, título)'], [401.2, 163, 'Número de cédula'], [28.5, 184, 'Nombre del padre'],
+    [308.7, 184, 'Nombre al nacer de la madre'], [28.5, 206.5, 'Sexo'], [216.2, 206.5, 'Fecha de nacimiento'], [401.2, 206.5, 'Fecha de disponibilidad'],
+    [28.5, 228.3, 'Domicilio'], [401.2, 228.3, 'Teléfono'], [28.5, 250, 'Barrio o rama'], [308.7, 250, 'Estaca o distrito'],
+    [28.5, 334, 'Firma de un miembro del obispado o de la presidencia de rama'], [403.1, 334, 'Fecha de la entrevista'],
+    [28.5, 374.5, 'Fecha del bautismo'], [311.6, 374.5, 'Fecha de la confirmación'],
+    [28.5, 396.3, 'Nombre de la persona que efectuó el bautismo'], [311.6, 396.3, 'Oficio en el sacerdocio'],
+    [448.9, 396.3, 'Número de cédula de miembro o'], [448.9, 404.5, 'fecha de nacimiento'],
+    [28.5, 418, 'Nombre de la persona que efectuó la confirmación'], [311.6, 418, 'Oficio en el sacerdocio'],
+    [448.9, 418, 'Número de cédula de miembro o'], [448.9, 426.3, 'fecha de nacimiento'],
+    [28.5, 441.3, 'Firma de uno de los padres o del tutor legal (si la persona tiene menos de 18 años)'], [448.9, 441.3, 'Fecha']];
+  L.forEach(([x, y, s]) => T(x, y + 0.6, s));
+  ['Para conocer los detalles de cómo se procesa su información personal, tenga a bien ir a ChurchofJesusChrist.org y haga clic en el enlace Aviso sobre la privacidad situado en la',
+   'parte inferior de la página; también puede solicitar una copia.'].forEach((s, i) => T(28.5, 469 + 7.5 * i, s, 6.4));
+  T(28.5, 490, 'Oficial que preside: Entregue este formulario lleno al secretario del barrio.', 6.4);
+  ['Secretario: Ingrese la información de la ordenanza en Fuentes de recursos para líderes y secretarios e imprima un certificado para el miembro. Archive el formulario lleno hasta la',
+   'próxima auditoría de cédulas de miembros.'].forEach((s, i) => T(28.5, 504 + 7.5 * i, s, 6.4));
+}
+
+route();
+</script>
+</body>
+</html>
